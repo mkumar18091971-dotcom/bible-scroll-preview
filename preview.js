@@ -91,17 +91,16 @@ function syncPhilippiansScroll(article, tamil, english) {
     pane.getBoundingClientRect().top - pane.clientTop + pane.scrollTop;
   const markers = pane => {
     const result = new Map();
-    let section = '';
-    for (const element of pane.querySelectorAll('h3,h4,strong,a[href*="bible.com/bible/"]')) {
-      const heading = element.matches('h3,h4,strong') && !element.closest('p') &&
-        element.textContent.trim().match(/^([1-9]|10)\.\s/);
-      if (heading) {
-        section = heading[1];
-        if (!result.has(section)) result.set(section, element);
-      } else if (section && element.matches('a')) {
-        const verse = element.pathname.match(/\/PHP\.(\d+\.\d+)(?:[.\-]|$)/i)?.[1];
-        const key = section + ':' + verse;
-        if (verse && !result.has(key)) result.set(key, element);
+    for (const section of pane.children) {
+      if (!section.matches('section')) continue;
+      const heading = section.firstElementChild;
+      const number = heading?.textContent.trim().match(/^([1-9]|10)\.\s/)?.[1];
+      if (!number || !heading.matches('h3,h4,strong')) continue;
+      result.set(number, heading);
+      for (const link of section.querySelectorAll('a[href*="bible.com/bible/"]')) {
+        const verse = link.pathname.match(/\/PHP\.(\d+\.\d+)(?:[.-]|$)/i)?.[1];
+        const key = number + ':' + verse;
+        if (verse && !result.has(key)) result.set(key, link);
       }
     }
     return result;
@@ -115,14 +114,20 @@ function syncPhilippiansScroll(article, tamil, english) {
 
     const sourceEnd = limit(source), targetEnd = limit(target);
     if (sourceEnd <= 0 || targetEnd <= 0) return;
-    const targetMarkers = markers(target);
+    const sourceMarkers = markers(source), targetMarkers = markers(target);
     const points = [[0,0]];
-    for (const [key, element] of markers(source)) {
+    let currentHeading;
+    for (const [key, element] of sourceMarkers) {
+      if (!key.includes(':') && offset(element, source) <= position + 2) currentHeading = key;
       const counterpart = targetMarkers.get(key);
       if (!counterpart) continue;
       const x = offset(element, source), y = offset(counterpart, target);
       const [lastX,lastY] = points.at(-1);
       if (x > lastX && y > lastY && x < sourceEnd && y < targetEnd) points.push([x,y]);
+    }
+    if (currentHeading) {
+      const selected = activeHeadings.indexOf(markers(tamil).get(currentHeading));
+      if (selected >= 0) $('heading').value = selected;
     }
     points.push([sourceEnd,targetEnd]);
     const upper = points.findIndex(([x]) => x > position);
