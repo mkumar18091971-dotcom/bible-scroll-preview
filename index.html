@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>பரிசுத்த வேதாகமம் — சுருளுரை</title><link rel="stylesheet" href="/preview.css"><script type="module" src="/preview.js"></script></head>
+<body><header><h1>பரிசுத்த வேதாகமம் — சுருளுரை</h1><small>சோதனைச் செயலி</small></header>
+<main>
+<section id="home"><h2>முகப்பு</h2><button data-open="bible">வேதாகமம் வாசிக்க</button> <button data-open="scroll">சுருளுரை திறக்க</button></section>
+<section id="bible" hidden>
+<div class="controls" aria-label="மொழி"><button data-mode="ta">தமிழ்</button><button data-mode="en" lang="en">English</button><button data-mode="split" lang="en">SPLIT</button></div>
+<div class="controls"><label>புத்தகம்<select id="book"></select></label><label>அதிகாரம்<select id="chapter"></select></label><label>வசனம்<select id="verse"></select></label></div>
+<p class="source">வேத உரையை YouVersion வாசிப்புப் பக்கத்தில் திறக்கவும்.</p>
+<div id="panes"><div id="ta" class="pane dark"><h2>தமிழ் O.V.</h2><a class="verse-link" target="_blank" rel="noopener">வசனத்தைத் திறக்க</a><a class="chapter-link" target="_blank" rel="noopener">அதிகாரத்தைத் திறக்க</a><button data-save="ta">வசனத்தைச் சேமி</button></div>
+<input id="divider" type="range" min="25" max="75" value="50" aria-label="தமிழ் மற்றும் ஆங்கிலப் பகுதிகளின் உயரத்தை மாற்று">
+<div id="en" class="pane light" lang="en"><h2>English · NKJV</h2><a class="verse-link" target="_blank" rel="noopener">Open verse</a><a class="chapter-link" target="_blank" rel="noopener">Open chapter</a><button data-save="en">Save verse</button></div></div>
+</section>
+<section id="scroll" hidden><div class="controls"><label>தலைப்பு<select id="heading"></select></label><label>வசனம் (விருப்பம்)<input id="study-verse" type="number" min="1" inputmode="numeric"></label><button id="save-study" disabled>தலைப்பைச் சேமி</button></div><iframe id="study" title="சுருளுரை வாசிப்பு"></iframe></section>
+<section id="saved" hidden><div class="controls"><button data-kind="bible">📖 பரிசுத்த வேதாகமம்</button><button data-kind="scroll">📜 சுருளுரை</button></div><ul id="items"></ul></section>
+<section id="settings" hidden><h2>அமைப்புகள்</h2><label>இயல்புநிலை வாசிப்புமுறை<select id="default-mode"><option value="ta">தமிழ்</option><option value="en">English</option><option value="split">SPLIT</option></select></label></section>
+</main>
+<div id="status" role="status"></div>
+<nav aria-label="முதன்மை வழிசெலுத்தல்"><button data-open="home">முகப்பு</button><button data-open="bible">வேதாகமம்</button><button data-open="scroll">சுருளுரை</button><button data-open="saved">சேமிக்கப்பட்டவை</button><button data-open="settings">அமைப்புகள்</button></nav>
+</body></html>

@@ -1,0 +1,121 @@
+{
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/vedhagamam.html",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/vedhagamam.html"
+    },
+    {
+      "source": "/vedhagamam-cover.webp",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/vedhagamam-cover.webp"
+    },
+    {
+      "source": "/bible-reader.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/bible-reader.js"
+    },
+    {
+      "source": "/acts-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/acts-bilingual.js"
+    },
+    {
+      "source": "/restoration-books-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/restoration-books-bilingual.js"
+    },
+    {
+      "source": "/romans-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/romans-bilingual.js"
+    },
+    {
+      "source": "/john-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/john-bilingual.js"
+    },
+    {
+      "source": "/luke-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/luke-bilingual.js"
+    },
+    {
+      "source": "/matthew-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/matthew-bilingual.js"
+    },
+    {
+      "source": "/mark-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/mark-bilingual.js"
+    },
+    {
+      "source": "/leviticus-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/leviticus-bilingual.js"
+    },
+    {
+      "source": "/joshua-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/joshua-bilingual.js"
+    },
+    {
+      "source": "/judges-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/judges-bilingual.js"
+    },
+    {
+      "source": "/numbers-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/numbers-bilingual.js"
+    },
+    {
+      "source": "/deuteronomy-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/deuteronomy-bilingual.js"
+    },
+    {
+      "source": "/ruth-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/ruth-bilingual.js"
+    },
+    {
+      "source": "/first-samuel-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/first-samuel-bilingual.js"
+    },
+    {
+      "source": "/first-kings-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/first-kings-bilingual.js"
+    },
+    {
+      "source": "/second-kings-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/second-kings-bilingual.js"
+    },
+    {
+      "source": "/first-chronicles-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/first-chronicles-bilingual.js"
+    },
+    {
+      "source": "/second-chronicles-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/second-chronicles-bilingual.js"
+    },
+    {
+      "source": "/nehemiah-english.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/nehemiah-english.js"
+    },
+    {
+      "source": "/jonah-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/jonah-bilingual.js"
+    },
+    {
+      "source": "/job-english.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/job-english.js"
+    },
+    {
+      "source": "/second-samuel-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/second-samuel-bilingual.js"
+    },
+    {
+      "source": "/exodus-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/exodus-bilingual.js"
+    },
+    {
+      "source": "/genesis-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/genesis-bilingual.js"
+    },
+    {
+      "source": "/psalms-bilingual.js",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/psalms-bilingual.js"
+    },
+    {
+      "source": "/bible-content/:path*",
+      "destination": "https://varthaiyin-thiyanam.vercel.app/bible-content/:path*"
+    }
+  ]
+}
