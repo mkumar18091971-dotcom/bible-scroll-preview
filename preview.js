@@ -83,6 +83,60 @@ function renderSaved() {
     li.append(open,remove); $('items').append(li);
   }
 }
+function syncPhilippiansScroll(article, tamil, english) {
+  const causedScroll = new WeakMap();
+  const limit = pane => pane.scrollHeight - pane.clientHeight;
+  const offset = (element, pane) => element.getBoundingClientRect().top -
+    pane.getBoundingClientRect().top - pane.clientTop + pane.scrollTop;
+  const markers = pane => {
+    const result = new Map();
+    let section = '';
+    for (const element of pane.querySelectorAll('h3,h4,strong,a[href*="bible.com/bible/"]')) {
+      const heading = element.matches('h3,h4,strong') && !element.closest('p') &&
+        element.textContent.trim().match(/^([1-9]|10)\.\s/);
+      if (heading) {
+        section = heading[1];
+        if (!result.has(section)) result.set(section, element);
+      } else if (section && element.matches('a')) {
+        const verse = element.pathname.match(/\/PHP\.(\d+\.\d+)(?:[.\-]|$)/i)?.[1];
+        const key = section + ':' + verse;
+        if (verse && !result.has(key)) result.set(key, element);
+      }
+    }
+    return result;
+  };
+
+  function follow(source, target) {
+    if (!article.hasAttribute('data-study-split-active')) return;
+    const position = source.scrollTop;
+    if (Math.abs(position - (causedScroll.get(source) ?? -10)) < 1) return;
+    causedScroll.delete(source);
+
+    const sourceEnd = limit(source), targetEnd = limit(target);
+    if (sourceEnd <= 0 || targetEnd <= 0) return;
+    const targetMarkers = markers(target);
+    const points = [[0,0]];
+    for (const [key, element] of markers(source)) {
+      const counterpart = targetMarkers.get(key);
+      if (!counterpart) continue;
+      const x = offset(element, source), y = offset(counterpart, target);
+      const [lastX,lastY] = points.at(-1);
+      if (x > lastX && y > lastY && x < sourceEnd && y < targetEnd) points.push([x,y]);
+    }
+    points.push([sourceEnd,targetEnd]);
+    const upper = points.findIndex(([x]) => x > position);
+    let next = targetEnd;
+    if (upper > 0) {
+      const [x0,y0] = points[upper-1], [x1,y1] = points[upper];
+      next = y0 + (position-x0)/(x1-x0)*(y1-y0);
+    }
+    target.scrollTop = next;
+    causedScroll.set(target, target.scrollTop);
+  }
+  tamil.addEventListener('scroll', () => follow(tamil, english), { passive: true });
+  english.addEventListener('scroll', () => follow(english, tamil), { passive: true });
+}
+
 function philippiansSplit(article, hash) {
   if (!/^#nt\/nt11\/\d+$/.test(hash)) return false;
   const tamil = article.querySelector('#restoration-book-ta');
@@ -105,6 +159,7 @@ function philippiansSplit(article, hash) {
       }
     `;
     article.append(styles);
+    syncPhilippiansScroll(article, tamil, english);
 
     const split = article.ownerDocument.createElement('button');
     split.type = 'button';
@@ -132,13 +187,6 @@ function scrollStudyHeading() {
   const heading = activeHeadings[$('heading').value];
   if (!heading) return;
   heading.scrollIntoView({block:'start'});
-  const article = heading.closest('article[data-study-split-active]');
-  if (!article) return;
-  const number = heading.textContent.trim().match(/^\d+\./)?.[0];
-  const english = article.querySelector('#restoration-book-en');
-  const matching = [...english.querySelectorAll('h3,h4,strong')].find(item =>
-    !item.closest('p') && item.textContent.trim().match(/^\d+\./)?.[0] === number);
-  if (matching) english.scrollTop += matching.getBoundingClientRect().top - english.getBoundingClientRect().top;
 }
 
 function readStudy() {
