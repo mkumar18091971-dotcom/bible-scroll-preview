@@ -182,12 +182,15 @@ function alignPhilippiansIntroduction(article, tamil, english) {
   if (article.hasAttribute('data-study-intro-aligned')) return;
   const doc = article.ownerDocument;
   for (const section of [...tamil.querySelectorAll(':scope > section')].slice(1)) {
+    const nodes = [...section.childNodes];
+    section.replaceChildren();
     let current = section;
-    for (const node of [...section.childNodes]) {
+    let hasHeading = false;
+    for (const node of nodes) {
       const title = node.nodeType === 3 && node.textContent.trim();
       const number = title && /^([1-9]|1[0-5])\.\s/.exec(title)?.[1];
       if (number) {
-        if (current.firstElementChild?.matches('h3')) {
+        if (hasHeading) {
           const next = doc.createElement('section');
           current.after(next);
           current = next;
@@ -195,8 +198,8 @@ function alignPhilippiansIntroduction(article, tamil, english) {
         const heading = doc.createElement('h3');
         heading.textContent = title;
         current.append(heading);
-        node.remove();
-      } else if (current.firstElementChild?.matches('h3')) {
+        hasHeading = true;
+      } else {
         current.append(node);
       }
     }
@@ -355,6 +358,10 @@ function studySplit(article, hash) {
         height: calc(100dvh - 12px);
       }
       article[data-study-split-active] > :not(.restoration-book-pane,.genesis-pane) { flex-shrink: 0; }
+      article[data-study-split-active][data-study-intro-aligned] .restoration-book-pane > section:last-child {
+        box-sizing: border-box;
+        min-block-size: 100%;
+      }
       article[data-study-split-active] :is(#restoration-book-ta,#genesis-ta),
       article[data-study-split-active] :is(#restoration-book-en,#genesis-en) {
         display: block !important;
