@@ -118,6 +118,10 @@
       "destination": "/genesis-chapter-1.json"
     },
     {
+      "source": "/bible-content/bilingual/genesis-3.json",
+      "destination": "/genesis-chapter-3.json"
+    },
+    {
       "source": "/bible-content/:path*",
       "destination": "https://varthaiyin-thiyanam.vercel.app/bible-content/:path*"
     }
