@@ -83,6 +83,64 @@ function renderSaved() {
     li.append(open,remove); $('items').append(li);
   }
 }
+function philippiansSplit(article, hash) {
+  if (!/^#nt\/nt11\/\d+$/.test(hash)) return false;
+  const tamil = article.querySelector('#restoration-book-ta');
+  const english = article.querySelector('#restoration-book-en');
+  const toolbar = article.querySelector('.restoration-book-toolbar');
+  if (!tamil || !english || !toolbar) return false;
+
+  if (!toolbar.querySelector('[data-study-split]')) {
+    const styles = article.ownerDocument.createElement('style');
+    styles.textContent = `
+      article[data-study-split-active] #restoration-book-ta,
+      article[data-study-split-active] #restoration-book-en {
+        display: block !important;
+        max-height: 38vh;
+        overflow: auto;
+      }
+      article[data-study-split-active] #restoration-book-en {
+        margin-block-start: .5rem;
+        border-block-start: 3px solid #175333;
+      }
+    `;
+    article.append(styles);
+
+    const split = article.ownerDocument.createElement('button');
+    split.type = 'button';
+    split.textContent = 'SPLIT';
+    split.dataset.studySplit = '';
+    split.setAttribute('aria-pressed', 'false');
+    for (const button of toolbar.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        article.removeAttribute('data-study-split-active');
+        split.setAttribute('aria-pressed', 'false');
+      }, { capture: true });
+    }
+    split.addEventListener('click', () => {
+      article.setAttribute('data-study-split-active', '');
+      split.setAttribute('aria-pressed', 'true');
+      readStudy();
+      scrollStudyHeading();
+    });
+    toolbar.append(split);
+  }
+  return article.hasAttribute('data-study-split-active');
+}
+
+function scrollStudyHeading() {
+  const heading = activeHeadings[$('heading').value];
+  if (!heading) return;
+  heading.scrollIntoView({block:'start'});
+  const article = heading.closest('article[data-study-split-active]');
+  if (!article) return;
+  const number = heading.textContent.trim().match(/^\d+\./)?.[0];
+  const english = article.querySelector('#restoration-book-en');
+  const matching = [...english.querySelectorAll('h3,h4,strong')].find(item =>
+    !item.closest('p') && item.textContent.trim().match(/^\d+\./)?.[0] === number);
+  if (matching) english.scrollTop += matching.getBoundingClientRect().top - english.getBoundingClientRect().top;
+}
+
 function readStudy() {
   const doc = frame.contentDocument;
   const hash = frame.contentWindow.location.hash;
@@ -94,7 +152,9 @@ function readStudy() {
     const language = [...article.querySelectorAll('button')].find(b=>b.textContent.trim()===(pendingStudy.language==='en'?'English':'தமிழ்'));
     if (language && language.getAttribute('aria-pressed')!=='true' && (pendingStudy.language==='en') !== (article.querySelector('[lang=en]:not([hidden])')!==null)) language.click();
   }
-  const visible = [...article.querySelectorAll('h3,h4,strong')].filter(h=>h.getClientRects().length);
+  const split = philippiansSplit(article, hash);
+  const primary = split ? article.querySelector('#restoration-book-ta') : article;
+  const visible = [...primary.querySelectorAll('h3,h4,strong')].filter(h=>h.getClientRects().length);
   activeHeadings = visible.filter(h=>/^(?:[1-9]|10)\.\s/.test(h.textContent.trim()) && !h.closest('p'));
   if (!activeHeadings.length) activeHeadings = visible.filter(h=>/^\d+\.\s/.test(h.textContent.trim()));
   const current = $('heading').value;
@@ -111,7 +171,7 @@ frame.addEventListener('load',()=>{
   if(root) new MutationObserver(readStudy).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
   readStudy();
 });
-$('heading').addEventListener('change',()=>activeHeadings[$('heading').value]?.scrollIntoView({block:'start'}));
+$('heading').addEventListener('change',scrollStudyHeading);
 $('save-study').addEventListener('click',()=>{
   const heading=activeHeadings[$('heading').value];
   if(!heading) return;
