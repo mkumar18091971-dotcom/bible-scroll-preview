@@ -406,6 +406,13 @@ frame.addEventListener('load',()=>{
   const doc = frame.contentDocument;
   const root = doc?.querySelector('#reader');
   if (root) {
+    const devotion = [...doc.querySelectorAll('a[href="/"]')].find(link =>
+      link.textContent.includes('வார்த்தையின் தியானம்'));
+    if (devotion) {
+      devotion.href = 'https://varthaiyin-thiyanam.vercel.app/';
+      devotion.target = '_blank';
+      devotion.rel = 'noopener';
+    }
     const styles = doc.createElement('style');
     styles.textContent = `
       #reader > nav[aria-label="YouVersion வேதாகம இணைப்புகள்"],
