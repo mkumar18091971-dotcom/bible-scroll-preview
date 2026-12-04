@@ -188,7 +188,21 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     tamilLabel.textContent = tamilMarkers.get(number)?.textContent.trim() || 'தமிழ்';
     englishLabel.textContent = englishMarkers.get(number)?.textContent.trim() || 'English';
   }
-  showHeading('1', markers(tamil), markers(english));
+  const introduction = article.ownerDocument.location.hash === '#nt/nt11/1';
+  function introductionHeading(pane, fallback) {
+    const section = [...pane.children].filter(element => element.matches('section') &&
+      offset(element, pane) <= pane.scrollTop + 2).at(-1);
+    const title = section?.firstElementChild?.matches('h3,h4')
+      ? section.firstElementChild.textContent.trim()
+      : section?.textContent.trim().split(/\n/, 1)[0];
+    return title && /^\d+\.\s/.test(title) ? title : fallback;
+  }
+  function showIntroductionHeadings() {
+    tamilLabel.textContent = introductionHeading(tamil, 'பிலிப்பியர் — பொதுவான முன்னுரை');
+    englishLabel.textContent = introductionHeading(english, 'Philippians — General Introduction');
+  }
+  if (introduction) showIntroductionHeadings();
+  else showHeading('1', markers(tamil), markers(english));
 
   function follow(source, target) {
     if (!article.hasAttribute('data-study-split-active')) return;
@@ -211,7 +225,7 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     }
     const tamilMarkers = source === tamil ? sourceMarkers : targetMarkers;
     const englishMarkers = source === english ? sourceMarkers : targetMarkers;
-    showHeading(currentHeading, tamilMarkers, englishMarkers);
+    if (!introduction) showHeading(currentHeading, tamilMarkers, englishMarkers);
     const selected = activeHeadings.indexOf(tamilMarkers.get(currentHeading));
     if (selected >= 0) $('heading').value = selected;
     points.push([sourceEnd,targetEnd]);
@@ -223,6 +237,7 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     }
     target.scrollTop = next;
     causedScroll.set(target, target.scrollTop);
+    if (introduction) showIntroductionHeadings();
   }
   tamil.addEventListener('scroll', () => follow(tamil, english), { passive: true });
   english.addEventListener('scroll', () => follow(english, tamil), { passive: true });
