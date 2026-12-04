@@ -8,6 +8,7 @@ $('save-study').hidden = true;
 const readingStyles = document.createElement('style');
 readingStyles.textContent = `
   body[data-study-reading] > header { display: none; }
+  body[data-study-reading] #study { height: 90dvh; }
   body[data-study-focus] > nav,
   body[data-study-focus] #scroll > .controls { display: none !important; }
 `;
@@ -237,6 +238,15 @@ function philippiansSplit(article, hash) {
         max-width: none;
       }
       article[data-philippians-reader] { padding-inline: 6px !important; }
+      body[data-study-focus]:has(article[data-philippians-reader]) main { padding-block-start: 4px; }
+      article[data-philippians-reader] .restoration-book-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      article[data-philippians-reader] .restoration-book-buttons > button {
+        min-width: 0;
+        padding-inline: .35rem;
+      }
       [data-study-heading] { display: none; }
       article[data-study-split-active] [data-study-heading] {
         display: block;
@@ -338,7 +348,7 @@ function philippiansSplit(article, hash) {
       readStudy();
       scrollStudyHeading();
     });
-    toolbar.append(split);
+    (toolbar.querySelector('.restoration-book-buttons') || toolbar).append(split);
   }
   return article.hasAttribute('data-study-split-active');
 }
@@ -388,7 +398,6 @@ frame.addEventListener('load',()=>{
       body[data-study-focus] main > a,
       body[data-study-focus] #reader > :not(article),
       body[data-study-focus] .restoration-book-hint,
-      body[data-study-focus] [data-study-split],
       body[data-study-focus] #marksOpen { display: none !important; }
     `;
     doc.head.append(styles);
