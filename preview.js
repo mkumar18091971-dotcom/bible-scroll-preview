@@ -372,6 +372,11 @@ function readStudy() {
     const language = [...article.querySelectorAll('button')].find(b=>b.textContent.trim()===(pendingStudy.language==='en'?'English':'தமிழ்'));
     if (language && language.getAttribute('aria-pressed')!=='true' && (pendingStudy.language==='en') !== (article.querySelector('[lang=en]:not([hidden])')!==null)) language.click();
   }
+  for (const link of article.querySelectorAll('.restoration-book-pane > section:first-child a[href*="bible.com/bible/"]')) {
+    if (/\/[A-Z0-9]{3}\.\d+(?:\.[A-Z][A-Z0-9-]*)?$/i.test(link.pathname)) {
+      link.dataset.studyChapterLink = '';
+    }
+  }
   const split = philippiansSplit(article, hash);
   setPhilippiansReading(split);
   const primary = split ? article.querySelector('#restoration-book-ta') : article;
@@ -393,6 +398,8 @@ frame.addEventListener('load',()=>{
   if (root) {
     const styles = doc.createElement('style');
     styles.textContent = `
+      #reader > nav[aria-label="YouVersion வேதாகம இணைப்புகள்"],
+      #reader [data-study-chapter-link] { display: none !important; }
       body[data-study-focus] main > header,
       body[data-study-focus] main > h1,
       body[data-study-focus] main > a,
