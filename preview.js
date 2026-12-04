@@ -12,7 +12,7 @@ readingStyles.textContent = `
   body[data-study-focus] > main { padding-block-end: 0; }
   body[data-study-focus] #status:empty { display: none; }
   body[data-study-focus] > nav,
-  body[data-study-focus] #scroll > .controls { display: none !important; }
+  #scroll > .controls { display: none !important; }
 `;
 document.head.append(readingStyles);
 let readingChapter = '', readingMenu = false, readingHasScrolled = false;
@@ -66,7 +66,6 @@ function toggleReadingMenu(event) {
 }
 
 
-const studyControls = $('heading').closest('.controls');
 const studyNotes = document.createElement('button');
 studyNotes.type = 'button';
 studyNotes.textContent = 'வாசிப்புக் குறிப்புகள்';
@@ -74,11 +73,6 @@ studyNotes.hidden = true;
 studyNotes.style.marginBlockEnd = '.5rem';
 frame.before(studyNotes);
 studyNotes.addEventListener('click', () => frame.contentDocument?.getElementById('marksOpen')?.click());
-
-function setPhilippiansReading(active) {
-  studyControls.hidden = active;
-  studyControls.style.display = active ? 'none' : '';
-}
 
 let page = 'home', kind = 'bible', mode = 'ta', pendingStudy, activeHeadings = [];
 function stored(key, fallback) {
@@ -444,7 +438,7 @@ function studySplit(article, hash) {
     for (const button of toolbar.querySelectorAll('button')) {
       button.addEventListener('click', () => {
         article.removeAttribute('data-study-split-active');
-        setPhilippiansReading(false);
+
         split.setAttribute('aria-pressed', 'false');
       }, { capture: true });
     }
@@ -473,7 +467,7 @@ function readStudy() {
   if (readOnly?.textContent.trim() === 'வாசிப்புக்கு மட்டும்') readOnly.dataset.studyReadOnlyLabel = '';
   setReadingChapter(hash, article);
   if (!article || !/^#(?:ot|nt)\/(?:ot|nt)\d{2}\/\d+/.test(hash)) {
-    setPhilippiansReading(false);
+
     activeHeadings=[]; options($('heading'),[]); $('save-study').disabled=true; return;
   }
   if (pendingStudy && pendingStudy.hash === hash) {
@@ -486,7 +480,7 @@ function readStudy() {
     }
   }
   const split = studySplit(article, hash);
-  setPhilippiansReading(split);
+
   const primary = split ? article.querySelector('#restoration-book-ta,#genesis-ta') : article;
   const visible = [...primary.querySelectorAll('h3,h4,strong')].filter(h=>h.getClientRects().length);
   const headingPattern = article.hasAttribute('data-study-intro-aligned') ? /^(?:[1-9]|1[0-5])\.\s/ : /^(?:[1-9]|10)\.\s/;
