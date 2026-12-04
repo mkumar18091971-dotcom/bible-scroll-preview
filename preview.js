@@ -309,8 +309,254 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
   english.addEventListener('scroll', () => follow(english, tamil), { passive: true });
 }
 
+const genesisIntroductionEnglish = `**PRAISE THE LORD**
+
+# GENESIS
+
+**INTRODUCTION**
+
+Genesis is the first book of the Holy Bible. It reveals the beginning of the world, the beginning of humanity, the entrance of sin, the beginning of God's plan of salvation and the beginning of the family of faith.
+
+## 1. Name of the Book
+
+**Tamil:** ஆதியாகமம்
+
+**English:** Genesis
+
+**Hebrew:** Bereshit (בְּרֵאשִׁית)
+
+**Meaning:** In the beginning.
+
+The name Genesis carries the meaning of origin, beginning and birth.
+
+## 2. Author of the Book
+
+**Moses** is traditionally recognised as the author of Genesis.
+
+Genesis, Exodus, Leviticus, Numbers and Deuteronomy are collectively known as the five Books of the Law of Moses.
+
+## 3. Chapters of the Book
+
+**Total Chapters: 50**
+
+The Book of Genesis can be divided into two major sections.
+
+**GENESIS 1–11 — THE EARLY HISTORY OF HUMANITY**
+
+- Creation
+- Adam and Eve
+- The entrance of sin
+- Cain and Abel
+- Noah and the Flood
+- The Tower of Babel
+
+**GENESIS 12–50 — THE HISTORY OF GOD'S CHOSEN FAMILY**
+
+- Abraham
+- Isaac
+- Jacob
+- Joseph
+
+## 4. The Main Purpose of the Book
+
+The Book of Genesis reveals that **God is the beginning of all things.**
+
+**[Genesis 1:1 – NKJV](https://www.bible.com/bible/114/GEN.1.1.NKJV)**
+
+God is revealed as the Creator of the heavens and the earth.
+
+Human history begins with God. Although humanity fell into sin, God did not abandon mankind. Instead, He began to reveal His divine plan of redemption.
+
+## 5. Important Biblical Truths
+
+**1. God Is the Creator**
+
+God is the Creator of all things.
+
+**2. Humanity Was Created in God's Image**
+
+Human beings were created in the image of God.
+
+**3. The Entrance of Sin**
+
+Sin entered human life through disobedience.
+
+**4. God's Righteous Judgement**
+
+God judges sin according to His righteousness.
+
+**5. God's Divine Grace**
+
+Even in the midst of judgement, God reveals His grace.
+
+**6. Walking With God Through Faith**
+
+Through faith, people can walk with God.
+
+**7. God's Faithfulness to His Covenant**
+
+God faithfully keeps His covenant.
+
+**8. The Fulfilment of God's Promises**
+
+God's promises extend beyond individual lives and are fulfilled throughout successive generations.
+
+**9. God's Divine Purpose**
+
+God's divine plan continues despite human mistakes and failures.
+
+## 6. The Central Flow of Genesis
+
+**Creation**
+
+↓
+
+**The Fall of Humanity**
+
+↓
+
+**Divine Judgement**
+
+↓
+
+**Grace**
+
+↓
+
+**God's Calling**
+
+↓
+
+**Covenant**
+
+↓
+
+**Promise**
+
+↓
+
+**God's Plan of Salvation**
+
+## 7. The Light That Leads Towards the New Testament
+
+The first indications of God's plan of salvation through **Jesus Christ** can be seen in the Book of Genesis.
+
+**[Genesis 3:15 – NKJV](https://www.bible.com/bible/114/GEN.3.15.NKJV)**
+
+This passage describes the conflict between the serpent and the descendants of the woman. In Christian interpretation, it provides an early indication of God's promise of redemption through Christ.
+
+The promise given to **Abraham** also points towards God's divine plan of salvation, which would later be fulfilled through Jesus Christ.
+
+**[Genesis 12:3 – NKJV](https://www.bible.com/bible/114/GEN.12.3.NKJV)**
+
+God promised that the families of the earth would receive blessings through Abraham.
+
+## 8. The Greatest Truth That Genesis Teaches Us
+
+God faithfully accomplishes what He begins according to His divine purpose.
+
+Genesis is not merely an ancient historical book.
+
+It is the foundational book that helps us understand:
+
+Who God is.
+
+Who humanity is.
+
+What sin is.
+
+What faith is.
+
+What a covenant is.
+
+Where God's plan of salvation began.
+
+Understanding the Book of Genesis establishes a firm foundation for understanding the entire history of salvation revealed throughout the Holy Bible.
+
+**Amen. Hallelujah. 🙏🔥🔥🔹**`;
+
+function prepareGenesisIntroduction(article) {
+  if (article.hasAttribute('data-genesis-introduction')) return;
+  const doc = article.ownerDocument;
+  const tamil = doc.createElement('div');
+  const english = doc.createElement('div');
+  tamil.id = 'genesis-ta';
+  english.id = 'genesis-en';
+  tamil.lang = 'ta';
+  english.lang = 'en';
+  tamil.className = english.className = 'genesis-pane';
+  function addSection(pane, title) {
+    const section = doc.createElement('section');
+    if (title) {
+      const heading = doc.createElement('h3');
+      heading.textContent = title;
+      section.append(heading);
+    }
+    pane.append(section);
+    return section;
+  }
+  let current = addSection(tamil);
+  for (const node of [...article.childNodes]) {
+    if (node.nodeType !== 3) {
+      current.append(node);
+      continue;
+    }
+    for (const line of node.textContent.match(/[^\n]*\n|[^\n]+$/g) || []) {
+      if (/^[1-8]\.\s/.test(line.trim())) current = addSection(tamil, line.trim());
+      else current.append(line);
+    }
+  }
+  current = addSection(english);
+  for (const line of genesisIntroductionEnglish.split('\n').filter(Boolean)) {
+    if (/^## [1-8]\.\s/.test(line)) {
+      current = addSection(english, line.slice(3));
+      continue;
+    }
+    const paragraph = doc.createElement(line.startsWith('# ') ? 'h3' : 'p');
+    const text = line.replace(/^# |(?=^- )- /g, match => match === '- ' ? '• ' : '')
+      .replace(/\*\*(\[[^\]]+\]\(https:\/\/[^\s)]+\))\*\*/g, '$1');
+    let end = 0;
+    for (const match of text.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|\*\*(.+?)\*\*/g)) {
+      paragraph.append(text.slice(end, match.index));
+      const inline = doc.createElement(match[1] ? 'a' : 'strong');
+      inline.textContent = match[1] || match[3];
+      if (match[1]) {
+        inline.href = match[2];
+        inline.target = '_blank';
+        inline.rel = 'noopener noreferrer';
+      }
+      paragraph.append(inline);
+      end = match.index + match[0].length;
+    }
+    paragraph.append(text.slice(end));
+    current.append(paragraph);
+  }
+
+  const toolbar = doc.createElement('div');
+  toolbar.className = 'genesis-toolbar';
+  const buttons = doc.createElement('div');
+  buttons.className = 'genesis-buttons';
+  const ta = doc.createElement('button'), en = doc.createElement('button');
+  for (const button of [ta,en]) button.type = 'button';
+  ta.textContent = 'தமிழ்';
+  en.textContent = 'English';
+  function showLanguage(language) {
+    tamil.hidden = language !== 'ta';
+    english.hidden = language !== 'en';
+    ta.setAttribute('aria-pressed', String(language === 'ta'));
+    en.setAttribute('aria-pressed', String(language === 'en'));
+  }
+  ta.addEventListener('click', () => showLanguage('ta'));
+  en.addEventListener('click', () => showLanguage('en'));
+  buttons.append(ta,en);
+  toolbar.append(buttons);
+  article.dataset.genesisIntroduction = '';
+  article.replaceChildren(toolbar,tamil,english);
+  showLanguage('ta');
+}
+
 function studySplit(article, hash) {
-  if (!/^#nt\/nt11\/\d+$/.test(hash) && hash !== '#ot/ot01/2') return false;
+  if (!/^#nt\/nt11\/\d+$/.test(hash) && !['#ot/ot01/1','#ot/ot01/2'].includes(hash)) return false;
   const tamil = article.querySelector('#restoration-book-ta,#genesis-ta');
   const english = article.querySelector('#restoration-book-en,#genesis-en');
   const toolbar = article.querySelector('.restoration-book-toolbar,.genesis-toolbar');
@@ -326,6 +572,14 @@ function studySplit(article, hash) {
         max-width: none;
       }
       article[data-study-bilingual-reader] { padding-inline: 6px !important; }
+      article[data-genesis-introduction] { white-space: normal; }
+      article[data-genesis-introduction] .genesis-toolbar { position: sticky; top: 0; background: white; z-index: 12; }
+      article[data-genesis-introduction] .genesis-buttons { gap: 8px; }
+      article[data-genesis-introduction] .genesis-buttons > button { min-height: 44px; border: 1px solid #175747; border-radius: 8px; background: white; color: #175747; font: inherit; }
+      article[data-genesis-introduction] .genesis-buttons > button[aria-pressed="true"] { background: #175747; color: white; }
+      article[data-genesis-introduction] #genesis-ta section { white-space: pre-wrap; }
+      article[data-genesis-introduction] .genesis-pane section { padding-block: .65rem; border-bottom: 1px solid #e4ece6; }
+      article[data-study-split-active][data-genesis-introduction] .genesis-pane > section:last-child { box-sizing: border-box; min-block-size: 100%; }
       body[data-study-focus]:has(article[data-study-bilingual-reader]) main { padding-block-start: 4px; }
       article[data-study-bilingual-reader] :is(.restoration-book-buttons,.genesis-buttons) {
         display: grid;
@@ -479,6 +733,7 @@ function readStudy() {
       link.dataset.studyChapterLink = '';
     }
   }
+  if (hash === '#ot/ot01/1') prepareGenesisIntroduction(article);
   const split = studySplit(article, hash);
 
   const primary = split ? article.querySelector('#restoration-book-ta,#genesis-ta') : article;
