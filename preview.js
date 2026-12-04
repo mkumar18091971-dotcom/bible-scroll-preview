@@ -5,6 +5,22 @@ const storageKey = 'surulurai.preview.bookmarks.v1';
 const modes = ['ta','en','split'];
 const frame = $('study');
 $('save-study').hidden = true;
+const studyControls = $('heading').closest('.controls');
+const studyNotes = document.createElement('button');
+studyNotes.type = 'button';
+studyNotes.textContent = 'வாசிப்புக் குறிப்புகள்';
+studyNotes.hidden = true;
+studyNotes.style.marginBlockStart = '.75rem';
+frame.after(studyNotes);
+studyNotes.addEventListener('click', () => frame.contentDocument?.getElementById('marksOpen')?.click());
+
+function setPhilippiansReading(active) {
+  studyControls.hidden = active;
+  studyControls.style.display = active ? 'none' : '';
+  frame.style.height = active ? '90dvh' : '';
+  studyNotes.hidden = !active || !frame.contentDocument?.getElementById('marksOpen');
+}
+
 let page = 'home', kind = 'bible', mode = 'ta', pendingStudy, activeHeadings = [];
 function stored(key, fallback) {
   try { const data = localStorage.getItem(key); return data === null ? fallback : JSON.parse(data); }
@@ -153,6 +169,7 @@ function philippiansSplit(article, hash) {
   if (!toolbar.querySelector('[data-study-split]')) {
     const styles = article.ownerDocument.createElement('style');
     styles.textContent = `
+      body:has(article[data-study-split-active]) #marksOpen { display: none !important; }
       article[data-study-split-active] #restoration-book-ta,
       article[data-study-split-active] #restoration-book-en {
         display: block !important;
@@ -226,6 +243,7 @@ function philippiansSplit(article, hash) {
     for (const button of toolbar.querySelectorAll('button')) {
       button.addEventListener('click', () => {
         article.removeAttribute('data-study-split-active');
+        setPhilippiansReading(false);
         split.setAttribute('aria-pressed', 'false');
       }, { capture: true });
     }
@@ -251,6 +269,7 @@ function readStudy() {
   const hash = frame.contentWindow.location.hash;
   const article = doc?.querySelector('#reader article');
   if (!article || !/^#(?:ot|nt)\/(?:ot|nt)\d{2}\/\d+/.test(hash)) {
+    setPhilippiansReading(false);
     activeHeadings=[]; options($('heading'),[]); $('save-study').disabled=true; return;
   }
   if (pendingStudy && pendingStudy.hash === hash) {
@@ -258,6 +277,7 @@ function readStudy() {
     if (language && language.getAttribute('aria-pressed')!=='true' && (pendingStudy.language==='en') !== (article.querySelector('[lang=en]:not([hidden])')!==null)) language.click();
   }
   const split = philippiansSplit(article, hash);
+  setPhilippiansReading(split);
   const primary = split ? article.querySelector('#restoration-book-ta') : article;
   const visible = [...primary.querySelectorAll('h3,h4,strong')].filter(h=>h.getClientRects().length);
   activeHeadings = visible.filter(h=>/^(?:[1-9]|10)\.\s/.test(h.textContent.trim()) && !h.closest('p'));
