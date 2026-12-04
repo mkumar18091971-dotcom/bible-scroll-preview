@@ -395,6 +395,8 @@ function readStudy() {
   const doc = frame.contentDocument;
   const hash = frame.contentWindow.location.hash;
   const article = doc?.querySelector('#reader article');
+  const readOnly = doc?.querySelector('#reader > p');
+  if (readOnly?.textContent.trim() === 'வாசிப்புக்கு மட்டும்') readOnly.dataset.studyReadOnlyLabel = '';
   setReadingChapter(hash, article);
   if (!article || !/^#(?:ot|nt)\/(?:ot|nt)\d{2}\/\d+/.test(hash)) {
     setPhilippiansReading(false);
@@ -440,6 +442,8 @@ frame.addEventListener('load',()=>{
       body[data-study-focus] { padding-block-end: 0 !important; }
       body[data-study-focus] main { padding-block-end: 0; margin-block-end: 0; }
       body[data-study-focus] article[data-study-split-active] { padding-block-end: 6px; }
+      body[data-study-reading] #reader > h2,
+      body[data-study-reading] #reader > [data-study-read-only-label],
       #reader > nav[aria-label="YouVersion வேதாகம இணைப்புகள்"],
       #reader [data-study-chapter-link] { display: none !important; }
       body[data-study-focus] main > header,
