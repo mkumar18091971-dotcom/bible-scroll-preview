@@ -5,6 +5,41 @@ const storageKey = 'surulurai.preview.bookmarks.v1';
 const modes = ['ta','en','split'];
 const frame = $('study');
 $('save-study').hidden = true;
+const readingStyles = document.createElement('style');
+readingStyles.textContent = `
+  body[data-study-reading] > header { display: none; }
+  body[data-study-focus] > nav,
+  body[data-study-focus] #scroll > .controls { display: none !important; }
+`;
+document.head.append(readingStyles);
+let readingChapter = '', readingMenu = false;
+
+function updateReadingMenu() {
+  const reading = page === 'scroll' && Boolean(readingChapter);
+  const focused = reading && !readingMenu;
+  document.body.toggleAttribute('data-study-reading', reading);
+  document.body.toggleAttribute('data-study-focus', focused);
+  frame.contentDocument?.body?.toggleAttribute('data-study-focus', focused);
+}
+
+function setReadingChapter(hash, article) {
+  const chapter = article && /^#(?:ot|nt)\/(?:ot|nt)\d{2}\/\d+/.test(hash) ? hash : '';
+  if (chapter !== readingChapter) {
+    readingChapter = chapter;
+    readingMenu = false;
+  }
+  updateReadingMenu();
+}
+
+function toggleReadingMenu(event) {
+  if (page !== 'scroll' || !readingChapter) return;
+  if (event.type === 'click' && event.target.closest('a,button,input,select,textarea,label,[role="dialog"],[contenteditable]')) return;
+  if (event.type === 'keydown' && (event.key !== 'Escape' || event.defaultPrevented)) return;
+  readingMenu = !readingMenu;
+  updateReadingMenu();
+}
+
+
 const studyControls = $('heading').closest('.controls');
 const studyNotes = document.createElement('button');
 studyNotes.type = 'button';
@@ -75,6 +110,7 @@ function show(next) {
   page = next;
   document.querySelectorAll('main > section').forEach(section => section.hidden = section.id !== next);
   document.querySelectorAll('nav [data-open]').forEach(b => b.setAttribute('aria-current',b.dataset.open === next ? 'page' : 'false'));
+  updateReadingMenu();
   if (next === 'saved') renderSaved();
   if (next === 'scroll' && !frame.getAttribute('src')) frame.src = '/vedhagamam.html';
 }
@@ -298,6 +334,7 @@ function readStudy() {
   const doc = frame.contentDocument;
   const hash = frame.contentWindow.location.hash;
   const article = doc?.querySelector('#reader article');
+  setReadingChapter(hash, article);
   if (!article || !/^#(?:ot|nt)\/(?:ot|nt)\d{2}\/\d+/.test(hash)) {
     setPhilippiansReading(false);
     activeHeadings=[]; options($('heading'),[]); $('save-study').disabled=true; return;
@@ -322,7 +359,23 @@ function readStudy() {
   }
 }
 frame.addEventListener('load',()=>{
-  const root=frame.contentDocument?.querySelector('#reader');
+  const doc = frame.contentDocument;
+  const root = doc?.querySelector('#reader');
+  if (root) {
+    const styles = doc.createElement('style');
+    styles.textContent = `
+      body[data-study-focus] main > header,
+      body[data-study-focus] main > h1,
+      body[data-study-focus] main > a,
+      body[data-study-focus] #reader > :not(article),
+      body[data-study-focus] .restoration-book-hint,
+      body[data-study-focus] [data-study-split],
+      body[data-study-focus] #marksOpen { display: none !important; }
+    `;
+    doc.head.append(styles);
+    root.addEventListener('click', toggleReadingMenu);
+    doc.addEventListener('keydown', toggleReadingMenu);
+  }
   if(root) new MutationObserver(readStudy).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
   readStudy();
 });
@@ -363,4 +416,6 @@ $('divider').addEventListener('pointermove',e=>{
 });
 $('default-mode').value=stored('surulurai.preview.defaultMode','ta');
 $('default-mode').addEventListener('change',()=>{if(persist('surulurai.preview.defaultMode',$('default-mode').value))setMode($('default-mode').value);});
+$('scroll').addEventListener('click', toggleReadingMenu);
+document.addEventListener('keydown', toggleReadingMenu);
 setPassage({book:'GEN',chapter:1,verse:1}); setMode($('default-mode').value); show(page);
