@@ -190,6 +190,7 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
   }
   const introduction = article.ownerDocument.location.hash === '#nt/nt11/1';
   function introductionHeading(pane, fallback) {
+    if (!pane.getClientRects().length) return fallback;
     const section = [...pane.children].filter(element => element.matches('section') &&
       offset(element, pane) <= pane.scrollTop + 2).at(-1);
     const title = section?.firstElementChild?.matches('h3,h4')
@@ -241,6 +242,7 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
   }
   tamil.addEventListener('scroll', () => follow(tamil, english), { passive: true });
   english.addEventListener('scroll', () => follow(english, tamil), { passive: true });
+  return () => { if (introduction) showIntroductionHeadings(); };
 }
 
 function studySplit(article, hash) {
@@ -323,7 +325,7 @@ function studySplit(article, hash) {
     englishLabel.lang = 'en';
     tamil.before(tamilLabel);
     english.before(englishLabel);
-    syncStudyScroll(article, tamil, english, tamilLabel, englishLabel);
+    const refreshHeadings = syncStudyScroll(article, tamil, english, tamilLabel, englishLabel);
 
     const resize = article.ownerDocument.createElement('input');
     resize.type = 'range';
@@ -374,6 +376,7 @@ function studySplit(article, hash) {
     split.addEventListener('click', () => {
       article.setAttribute('data-study-split-active', '');
       split.setAttribute('aria-pressed', 'true');
+      refreshHeadings();
       readStudy();
       scrollStudyHeading();
     });
