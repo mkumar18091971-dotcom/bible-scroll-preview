@@ -160,8 +160,83 @@ function renderSaved() {
     li.append(open,remove); $('items').append(li);
   }
 }
+const philippiansIntroduction = [
+  ['Introduction to the Book', ['The apostle Paul wrote Philippians to the believers in the city of Philippi. It is one of the most joyful letters in the New Testament.', 'Paul wrote while he was in prison. His words are full of joy in Christ, hope, humility, faith, and a desire to move forward.']],
+  ['Who Wrote It?', ['The apostle Paul wrote this letter. He mentions Timothy with him. Paul and Timothy served Christ Jesus.'], ['PHP.1.1']],
+  ['Who Received It?', ['Paul wrote to the church in Philippi, in Macedonia. It was one of the important early churches established in Europe through his ministry. Acts gives us background about the city.'], ['ACT.16.12']],
+  ['Circumstances of Writing', ['Paul wrote the letter while he was in prison. His outward circumstances were hard, but his joy in Christ remained. That is why the call to rejoice in the Lord appears again and again.']],
+  ['Main Purpose of the Book', ['Philippians teaches believers to rejoice in Christ, live humbly, stay united, and stand firm for the gospel. It teaches them to keep their faith through suffering, put Christ at the centre of life, leave the past behind, and move toward the goal.']],
+  ['Main Theme', ['Live with joy in Christ. True joy comes from our relationship with Christ, even when our circumstances are hard.']],
+  ['Key Verse', ['Christ is the centre of Paul’s life. Christ is the purpose of his service and the source of his hope. Paul sees death as gain because his life belongs to Christ.'], ['PHP.1.21']],
+  ['Another Important Verse', ['Paul calls believers to rejoice in the Lord at all times. Christian joy rests on being in the Lord, even when circumstances change.'], ['PHP.4.4']],
+  ['The Humility of Christ', ['Chapter 2 shows the humility of Jesus Christ. Paul teaches believers to have the same attitude as Christ.', 'The mind of Christ is seen in humility, obedience, sacrifice, respect for others, and surrender to God’s will.'], ['PHP.2.5']],
+  ['Moving Forward in Faith', ['Paul leaves the past behind and reaches toward what lies ahead. Believers should neither live in past failures nor stop at past successes. They should keep moving toward Christ’s call.'], ['PHP.3.13-14']],
+  ['Pray Instead of Worrying', ['Paul teaches believers to bring their worries to God in prayer and thanksgiving, ask for what they need, and trust Him. God’s peace guards their hearts and minds.'], ['PHP.4.6', 'PHP.4.7']],
+  ['Main Focus of the Four Chapters', ['Chapter 1 — Christ is my life: living for the gospel.', 'Chapter 2 — Christ is my example: humility and obedience.', 'Chapter 3 — Christ is my goal: leaving the past behind and pressing forward.', 'Chapter 4 — Christ is my strength: joy, prayer, peace, and contentment.']],
+  ['Important Truths for Ministers', ['Keep Christ at the centre of ministry. Stay faithful to your calling when circumstances change. Serve humbly and protect unity in the church. Be willing to suffer for the gospel. Leave the past behind and move toward God’s call.']],
+  ['Important Truths for Believers', ['Rejoice in the Lord. Have the mind of Christ. Pray instead of worrying. Think about what is pure. Find contentment in Christ in every situation. Keep moving toward the goal to which God has called you.']],
+  ['Central Truth of the Book', ['When Christ is our life, circumstances cannot rule our joy. Paul rejoiced in prison. The gospel advanced through suffering, and Christ was glorified through Paul’s hardships.', 'Philippians teaches us to live in Christ, think like Christ, run toward Christ, and receive strength from Christ.']]
+];
+
+function alignPhilippiansIntroduction(article, tamil, english) {
+  if (article.hasAttribute('data-study-intro-aligned')) return;
+  const doc = article.ownerDocument;
+  for (const section of [...tamil.querySelectorAll(':scope > section')].slice(1)) {
+    let current = section;
+    for (const node of [...section.childNodes]) {
+      const title = node.nodeType === 3 && node.textContent.trim();
+      const number = title && /^([1-9]|1[0-5])\.\s/.exec(title)?.[1];
+      if (number) {
+        if (current.firstElementChild?.matches('h3')) {
+          const next = doc.createElement('section');
+          current.after(next);
+          current = next;
+        }
+        const heading = doc.createElement('h3');
+        heading.textContent = title;
+        current.append(heading);
+        node.remove();
+      } else if (current.firstElementChild?.matches('h3')) {
+        current.append(node);
+      }
+    }
+  }
+  const cover = doc.createElement('section');
+  const coverTitle = doc.createElement('h3');
+  coverTitle.textContent = 'Philippians — General Introduction';
+  cover.append(coverTitle);
+  const bookNames = { PHP: 'Philippians', ACT: 'Acts' };
+  const sections = philippiansIntroduction.map(([title, paragraphs, references = []], index) => {
+    const section = doc.createElement('section');
+    const heading = doc.createElement('h3');
+    heading.textContent = (index + 1) + '. ' + title;
+    section.append(heading);
+    for (const text of paragraphs) {
+      const paragraph = doc.createElement('p');
+      paragraph.textContent = text;
+      section.append(paragraph);
+    }
+    for (const reference of references) {
+      const [code, chapter, verse] = reference.split('.');
+      const paragraph = doc.createElement('p');
+      const link = doc.createElement('a');
+      link.href = 'https://www.bible.com/bible/114/' + reference + '.NKJV';
+      link.textContent = bookNames[code] + ' ' + chapter + ':' + verse.replace('-', '–') + ' — NKJV';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      paragraph.append(link);
+      section.append(paragraph);
+    }
+    return section;
+  });
+  english.replaceChildren(cover, ...sections);
+  article.dataset.studyIntroAligned = '';
+}
+
 function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
   const causedScroll = new WeakMap();
+  const introduction = article.hasAttribute('data-study-intro-aligned');
+  const headingNumber = introduction ? /^([1-9]|1[0-5])\.\s/ : /^([1-9]|10)\.\s/;
   const bookCode = tamil.id === 'genesis-ta' ? 'GEN' : 'PHP';
   const versePath = new RegExp(`/${bookCode}\\.(\\d+\\.\\d+)(?:[.-]|$)`, 'i');
   const limit = pane => pane.scrollHeight - pane.clientHeight;
@@ -172,7 +247,7 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     for (const section of pane.children) {
       if (!section.matches('section')) continue;
       const heading = section.firstElementChild;
-      const number = heading?.textContent.trim().match(/^([1-9]|10)\.\s/)?.[1];
+      const number = heading?.textContent.trim().match(headingNumber)?.[1];
       if (!number || !heading.matches('h3,h4,strong')) continue;
       result.set(number, heading);
       for (const link of section.querySelectorAll('a[href*="bible.com/bible/"]')) {
@@ -188,22 +263,11 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     tamilLabel.textContent = tamilMarkers.get(number)?.textContent.trim() || 'தமிழ்';
     englishLabel.textContent = englishMarkers.get(number)?.textContent.trim() || 'English';
   }
-  const introduction = article.ownerDocument.location.hash === '#nt/nt11/1';
-  function introductionHeading(pane, fallback) {
-    if (!pane.getClientRects().length) return fallback;
-    const section = [...pane.children].filter(element => element.matches('section') &&
-      offset(element, pane) <= pane.scrollTop + 2).at(-1);
-    const title = section?.firstElementChild?.matches('h3,h4')
-      ? section.firstElementChild.textContent.trim()
-      : section?.textContent.trim().split(/\n/, 1)[0];
-    return title && /^\d+\.\s/.test(title) ? title : fallback;
-  }
-  function showIntroductionHeadings() {
-    tamilLabel.textContent = introductionHeading(tamil, 'பிலிப்பியர் — பொதுவான முன்னுரை');
-    englishLabel.textContent = introductionHeading(english, 'Philippians — General Introduction');
-  }
-  if (introduction) showIntroductionHeadings();
-  else showHeading('1', markers(tamil), markers(english));
+  const initialNumber = introduction ? '0' : '1';
+  if (introduction) {
+    tamilLabel.textContent = 'பிலிப்பியர் — பொதுவான முன்னுரை';
+    englishLabel.textContent = 'Philippians — General Introduction';
+  } else showHeading(initialNumber, markers(tamil), markers(english));
 
   function follow(source, target) {
     if (!article.hasAttribute('data-study-split-active')) return;
@@ -215,7 +279,7 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     if (sourceEnd <= 0 || targetEnd <= 0) return;
     const sourceMarkers = markers(source), targetMarkers = markers(target);
     const points = [[0,0]];
-    let currentHeading = '1';
+    let currentHeading = initialNumber;
     for (const [key, element] of sourceMarkers) {
       if (!key.includes(':') && offset(element, source) <= position + 2) currentHeading = key;
       const counterpart = targetMarkers.get(key);
@@ -226,7 +290,12 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     }
     const tamilMarkers = source === tamil ? sourceMarkers : targetMarkers;
     const englishMarkers = source === english ? sourceMarkers : targetMarkers;
-    if (!introduction) showHeading(currentHeading, tamilMarkers, englishMarkers);
+    if (introduction && position >= sourceEnd - 1) currentHeading = '15';
+    if (currentHeading !== '0') showHeading(currentHeading, tamilMarkers, englishMarkers);
+    else {
+      tamilLabel.textContent = 'பிலிப்பியர் — பொதுவான முன்னுரை';
+      englishLabel.textContent = 'Philippians — General Introduction';
+    }
     const selected = activeHeadings.indexOf(tamilMarkers.get(currentHeading));
     if (selected >= 0) $('heading').value = selected;
     points.push([sourceEnd,targetEnd]);
@@ -238,11 +307,9 @@ function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
     }
     target.scrollTop = next;
     causedScroll.set(target, target.scrollTop);
-    if (introduction) showIntroductionHeadings();
   }
   tamil.addEventListener('scroll', () => follow(tamil, english), { passive: true });
   english.addEventListener('scroll', () => follow(english, tamil), { passive: true });
-  return () => { if (introduction) showIntroductionHeadings(); };
 }
 
 function studySplit(article, hash) {
@@ -251,6 +318,7 @@ function studySplit(article, hash) {
   const english = article.querySelector('#restoration-book-en,#genesis-en');
   const toolbar = article.querySelector('.restoration-book-toolbar,.genesis-toolbar');
   if (!tamil || !english || !toolbar) return false;
+  if (hash === '#nt/nt11/1') alignPhilippiansIntroduction(article, tamil, english);
 
   if (!toolbar.querySelector('[data-study-split]')) {
     const styles = article.ownerDocument.createElement('style');
@@ -325,7 +393,7 @@ function studySplit(article, hash) {
     englishLabel.lang = 'en';
     tamil.before(tamilLabel);
     english.before(englishLabel);
-    const refreshHeadings = syncStudyScroll(article, tamil, english, tamilLabel, englishLabel);
+    syncStudyScroll(article, tamil, english, tamilLabel, englishLabel);
 
     const resize = article.ownerDocument.createElement('input');
     resize.type = 'range';
@@ -376,7 +444,6 @@ function studySplit(article, hash) {
     split.addEventListener('click', () => {
       article.setAttribute('data-study-split-active', '');
       split.setAttribute('aria-pressed', 'true');
-      refreshHeadings();
       readStudy();
       scrollStudyHeading();
     });
@@ -415,7 +482,8 @@ function readStudy() {
   setPhilippiansReading(split);
   const primary = split ? article.querySelector('#restoration-book-ta,#genesis-ta') : article;
   const visible = [...primary.querySelectorAll('h3,h4,strong')].filter(h=>h.getClientRects().length);
-  activeHeadings = visible.filter(h=>/^(?:[1-9]|10)\.\s/.test(h.textContent.trim()) && !h.closest('p'));
+  const headingPattern = article.hasAttribute('data-study-intro-aligned') ? /^(?:[1-9]|1[0-5])\.\s/ : /^(?:[1-9]|10)\.\s/;
+  activeHeadings = visible.filter(h=>headingPattern.test(h.textContent.trim()) && !h.closest('p'));
   if (!activeHeadings.length) activeHeadings = visible.filter(h=>/^\d+\.\s/.test(h.textContent.trim()));
   const current = $('heading').value;
   options($('heading'),activeHeadings.map((h,i)=>[i,h.textContent.trim()]));
