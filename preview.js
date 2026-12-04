@@ -31,6 +31,25 @@ function setReadingChapter(hash, article) {
   updateReadingMenu();
 }
 
+function hideMenuOnReadingScroll(target) {
+  let touchStartY;
+  function hide(event) {
+    if (!readingMenu || page !== 'scroll' || !readingChapter) return;
+    if (event.target.closest?.('input,select,textarea,[role="dialog"]')) return;
+    readingMenu = false;
+    updateReadingMenu();
+  }
+  target.addEventListener('wheel', event => {
+    if (event.deltaY && !event.ctrlKey) hide(event);
+  }, { passive: true, capture: true });
+  target.addEventListener('touchstart', event => {
+    touchStartY = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+  }, { passive: true, capture: true });
+  target.addEventListener('touchmove', event => {
+    if (event.touches.length === 1 && Math.abs(event.touches[0].clientY - touchStartY) > 10) hide(event);
+  }, { passive: true, capture: true });
+}
+
 function toggleReadingMenu(event) {
   if (page !== 'scroll' || !readingChapter) return;
   if (event.type === 'click' && event.target.closest('a,button,input,select,textarea,label,[role="dialog"],[contenteditable]')) return;
@@ -374,6 +393,7 @@ frame.addEventListener('load',()=>{
     `;
     doc.head.append(styles);
     root.addEventListener('click', toggleReadingMenu);
+    hideMenuOnReadingScroll(doc);
     doc.addEventListener('keydown', toggleReadingMenu);
   }
   if(root) new MutationObserver(readStudy).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
@@ -417,5 +437,6 @@ $('divider').addEventListener('pointermove',e=>{
 $('default-mode').value=stored('surulurai.preview.defaultMode','ta');
 $('default-mode').addEventListener('change',()=>{if(persist('surulurai.preview.defaultMode',$('default-mode').value))setMode($('default-mode').value);});
 $('scroll').addEventListener('click', toggleReadingMenu);
+hideMenuOnReadingScroll($('scroll'));
 document.addEventListener('keydown', toggleReadingMenu);
 setPassage({book:'GEN',chapter:1,verse:1}); setMode($('default-mode').value); show(page);
