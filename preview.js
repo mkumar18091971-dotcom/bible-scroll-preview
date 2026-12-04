@@ -8,7 +8,9 @@ $('save-study').hidden = true;
 const readingStyles = document.createElement('style');
 readingStyles.textContent = `
   body[data-study-reading] > header { display: none; }
-  body[data-study-reading] #study { height: calc(100dvh - 20px); }
+  body[data-study-reading] #study { display: block; height: calc(100dvh - 12px); }
+  body[data-study-focus] > main { padding-block-end: 0; }
+  body[data-study-focus] #status:empty { display: none; }
   body[data-study-focus] > nav,
   body[data-study-focus] #scroll > .controls { display: none !important; }
 `;
@@ -415,6 +417,9 @@ frame.addEventListener('load',()=>{
     }
     const styles = doc.createElement('style');
     styles.textContent = `
+      body[data-study-focus] { padding-block-end: 0 !important; }
+      body[data-study-focus] main { padding-block-end: 0; margin-block-end: 0; }
+      body[data-study-focus] article[data-study-split-active] { padding-block-end: 6px; }
       #reader > nav[aria-label="YouVersion வேதாகம இணைப்புகள்"],
       #reader [data-study-chapter-link] { display: none !important; }
       body[data-study-focus] main > header,
