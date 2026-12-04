@@ -100,7 +100,7 @@ function renderSaved() {
     li.append(open,remove); $('items').append(li);
   }
 }
-function syncPhilippiansScroll(article, tamil, english) {
+function syncPhilippiansScroll(article, tamil, english, tamilLabel, englishLabel) {
   const causedScroll = new WeakMap();
   const limit = pane => pane.scrollHeight - pane.clientHeight;
   const offset = (element, pane) => element.getBoundingClientRect().top -
@@ -122,6 +122,12 @@ function syncPhilippiansScroll(article, tamil, english) {
     return result;
   };
 
+  function showHeading(number, tamilMarkers, englishMarkers) {
+    tamilLabel.textContent = tamilMarkers.get(number)?.textContent.trim() || 'தமிழ்';
+    englishLabel.textContent = englishMarkers.get(number)?.textContent.trim() || 'English';
+  }
+  showHeading('1', markers(tamil), markers(english));
+
   function follow(source, target) {
     if (!article.hasAttribute('data-study-split-active')) return;
     const position = source.scrollTop;
@@ -132,7 +138,7 @@ function syncPhilippiansScroll(article, tamil, english) {
     if (sourceEnd <= 0 || targetEnd <= 0) return;
     const sourceMarkers = markers(source), targetMarkers = markers(target);
     const points = [[0,0]];
-    let currentHeading;
+    let currentHeading = '1';
     for (const [key, element] of sourceMarkers) {
       if (!key.includes(':') && offset(element, source) <= position + 2) currentHeading = key;
       const counterpart = targetMarkers.get(key);
@@ -141,10 +147,11 @@ function syncPhilippiansScroll(article, tamil, english) {
       const [lastX,lastY] = points.at(-1);
       if (x > lastX && y > lastY && x < sourceEnd && y < targetEnd) points.push([x,y]);
     }
-    if (currentHeading) {
-      const selected = activeHeadings.indexOf(markers(tamil).get(currentHeading));
-      if (selected >= 0) $('heading').value = selected;
-    }
+    const tamilMarkers = source === tamil ? sourceMarkers : targetMarkers;
+    const englishMarkers = source === english ? sourceMarkers : targetMarkers;
+    showHeading(currentHeading, tamilMarkers, englishMarkers);
+    const selected = activeHeadings.indexOf(tamilMarkers.get(currentHeading));
+    if (selected >= 0) $('heading').value = selected;
     points.push([sourceEnd,targetEnd]);
     const upper = points.findIndex(([x]) => x > position);
     let next = targetEnd;
@@ -168,7 +175,22 @@ function philippiansSplit(article, hash) {
 
   if (!toolbar.querySelector('[data-study-split]')) {
     const styles = article.ownerDocument.createElement('style');
+    article.dataset.philippiansReader = '';
     styles.textContent = `
+      body:has(article[data-philippians-reader]) main {
+        padding-inline: 4px;
+        max-width: none;
+      }
+      article[data-philippians-reader] { padding-inline: 6px !important; }
+      [data-study-heading] { display: none; }
+      article[data-study-split-active] [data-study-heading] {
+        display: block;
+        padding: .35rem .5rem;
+        font-weight: 700;
+        line-height: 1.35;
+        background: #e4efe6;
+        color: #153e2d;
+      }
       body:has(article[data-study-split-active]) #marksOpen { display: none !important; }
       article[data-study-split-active] #restoration-book-ta,
       article[data-study-split-active] #restoration-book-en {
@@ -199,7 +221,15 @@ function philippiansSplit(article, hash) {
       }
     `;
     article.append(styles);
-    syncPhilippiansScroll(article, tamil, english);
+    const tamilLabel = article.ownerDocument.createElement('div');
+    const englishLabel = article.ownerDocument.createElement('div');
+    tamilLabel.dataset.studyHeading = '';
+    englishLabel.dataset.studyHeading = '';
+    tamilLabel.lang = 'ta';
+    englishLabel.lang = 'en';
+    tamil.before(tamilLabel);
+    english.before(englishLabel);
+    syncPhilippiansScroll(article, tamil, english, tamilLabel, englishLabel);
 
     const resize = article.ownerDocument.createElement('input');
     resize.type = 'range';
