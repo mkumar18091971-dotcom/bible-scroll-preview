@@ -8,12 +8,12 @@ $('save-study').hidden = true;
 const readingStyles = document.createElement('style');
 readingStyles.textContent = `
   body[data-study-reading] > header { display: none; }
-  body[data-study-reading] #study { height: 90dvh; }
+  body[data-study-reading] #study { height: calc(100dvh - 20px); }
   body[data-study-focus] > nav,
   body[data-study-focus] #scroll > .controls { display: none !important; }
 `;
 document.head.append(readingStyles);
-let readingChapter = '', readingMenu = false;
+let readingChapter = '', readingMenu = false, readingHasScrolled = false;
 
 function updateReadingMenu() {
   const reading = page === 'scroll' && Boolean(readingChapter);
@@ -21,6 +21,8 @@ function updateReadingMenu() {
   document.body.toggleAttribute('data-study-reading', reading);
   document.body.toggleAttribute('data-study-focus', focused);
   frame.contentDocument?.body?.toggleAttribute('data-study-focus', focused);
+  frame.contentDocument?.body?.toggleAttribute('data-study-reading', reading);
+  studyNotes.hidden = !reading || readingHasScrolled || !frame.contentDocument?.getElementById('marksOpen');
 }
 
 function setReadingChapter(hash, article) {
@@ -28,6 +30,7 @@ function setReadingChapter(hash, article) {
   if (chapter !== readingChapter) {
     readingChapter = chapter;
     readingMenu = false;
+    readingHasScrolled = false;
   }
   updateReadingMenu();
 }
@@ -35,9 +38,10 @@ function setReadingChapter(hash, article) {
 function hideMenuOnReadingScroll(target) {
   let touchStartY;
   function hide(event) {
-    if (!readingMenu || page !== 'scroll' || !readingChapter) return;
+    if (page !== 'scroll' || !readingChapter || (readingHasScrolled && !readingMenu)) return;
     if (event.target.closest?.('input,select,textarea,[role="dialog"]')) return;
     readingMenu = false;
+    readingHasScrolled = true;
     updateReadingMenu();
   }
   target.addEventListener('wheel', event => {
@@ -65,15 +69,13 @@ const studyNotes = document.createElement('button');
 studyNotes.type = 'button';
 studyNotes.textContent = 'வாசிப்புக் குறிப்புகள்';
 studyNotes.hidden = true;
-studyNotes.style.marginBlockStart = '.75rem';
-frame.after(studyNotes);
+studyNotes.style.marginBlockEnd = '.5rem';
+frame.before(studyNotes);
 studyNotes.addEventListener('click', () => frame.contentDocument?.getElementById('marksOpen')?.click());
 
 function setPhilippiansReading(active) {
   studyControls.hidden = active;
   studyControls.style.display = active ? 'none' : '';
-  frame.style.height = active ? '90dvh' : '';
-  studyNotes.hidden = !active || !frame.contentDocument?.getElementById('marksOpen');
 }
 
 let page = 'home', kind = 'bible', mode = 'ta', pendingStudy, activeHeadings = [];
@@ -257,19 +259,27 @@ function philippiansSplit(article, hash) {
         color: #153e2d;
       }
       body:has(article[data-study-split-active]) #marksOpen { display: none !important; }
+      article[data-study-split-active] {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        height: calc(100dvh - 12px);
+      }
+      article[data-study-split-active] > :not(.restoration-book-pane) { flex-shrink: 0; }
       article[data-study-split-active] #restoration-book-ta,
       article[data-study-split-active] #restoration-book-en {
         display: block !important;
         box-sizing: border-box;
         min-height: 0;
+        flex-basis: 0;
         overflow: auto;
         overscroll-behavior: contain;
       }
       article[data-study-split-active] #restoration-book-ta {
-        height: var(--study-tamil-height, 44vh);
+        flex-grow: var(--study-tamil-share, 50);
       }
       article[data-study-split-active] #restoration-book-en {
-        height: var(--study-english-height, 44vh);
+        flex-grow: var(--study-english-share, 50);
       }
       [data-study-resize] { display: none; }
       article[data-study-split-active] [data-study-resize] {
@@ -307,8 +317,8 @@ function philippiansSplit(article, hash) {
 
     function resizePanes() {
       const percent = Number(resize.value);
-      article.style.setProperty('--study-tamil-height', 0.88 * percent + 'vh');
-      article.style.setProperty('--study-english-height', 0.88 * (100-percent) + 'vh');
+      article.style.setProperty('--study-tamil-share', percent);
+      article.style.setProperty('--study-english-share', 100-percent);
       resize.setAttribute('aria-valuetext', 'தமிழ் ' + percent + '%, English ' + (100-percent) + '%');
     }
     let startY, startPercent;
@@ -405,7 +415,7 @@ frame.addEventListener('load',()=>{
       body[data-study-focus] main > a,
       body[data-study-focus] #reader > :not(article),
       body[data-study-focus] .restoration-book-hint,
-      body[data-study-focus] #marksOpen { display: none !important; }
+      body[data-study-reading] #marksOpen { display: none !important; }
     `;
     doc.head.append(styles);
     root.addEventListener('click', toggleReadingMenu);
