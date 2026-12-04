@@ -556,7 +556,7 @@ function prepareGenesisIntroduction(article) {
 }
 
 function studySplit(article, hash) {
-  if (!/^#nt\/nt11\/\d+$/.test(hash) && !['#ot/ot01/1','#ot/ot01/2','#ot/ot01/4'].includes(hash)) return false;
+  if (!/^#nt\/nt11\/\d+$/.test(hash) && !['#ot/ot01/1','#ot/ot01/2','#ot/ot01/4','#ot/ot01/5'].includes(hash)) return false;
   const tamil = article.querySelector('#restoration-book-ta,#genesis-ta');
   const english = article.querySelector('#restoration-book-en,#genesis-en');
   const toolbar = article.querySelector('.restoration-book-toolbar,.genesis-toolbar');
