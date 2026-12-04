@@ -4,6 +4,7 @@ const bookIndex = new Map(books.map((book,index) => [book.code,index]));
 const storageKey = 'surulurai.preview.bookmarks.v1';
 const modes = ['ta','en','split'];
 const frame = $('study');
+$('save-study').hidden = true;
 let page = 'home', kind = 'bible', mode = 'ta', pendingStudy, activeHeadings = [];
 function stored(key, fallback) {
   try { const data = localStorage.getItem(key); return data === null ? fallback : JSON.parse(data); }
@@ -150,16 +151,67 @@ function philippiansSplit(article, hash) {
       article[data-study-split-active] #restoration-book-ta,
       article[data-study-split-active] #restoration-book-en {
         display: block !important;
-        max-height: 38vh;
+        box-sizing: border-box;
+        min-height: 0;
         overflow: auto;
+        overscroll-behavior: contain;
+      }
+      article[data-study-split-active] #restoration-book-ta {
+        height: var(--study-tamil-height, 44vh);
       }
       article[data-study-split-active] #restoration-book-en {
-        margin-block-start: .5rem;
-        border-block-start: 3px solid #175333;
+        height: var(--study-english-height, 44vh);
+      }
+      [data-study-resize] { display: none; }
+      article[data-study-split-active] [data-study-resize] {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: 44px;
+        margin: 4px 0;
+        border-radius: 8px;
+        background: #c7dfcc;
+        accent-color: #175333;
+        cursor: ns-resize;
+        touch-action: none;
       }
     `;
     article.append(styles);
     syncPhilippiansScroll(article, tamil, english);
+
+    const resize = article.ownerDocument.createElement('input');
+    resize.type = 'range';
+    resize.min = '25';
+    resize.max = '75';
+    resize.value = '50';
+    resize.dataset.studyResize = '';
+    resize.setAttribute('aria-label', 'தமிழ் மற்றும் ஆங்கில விளக்கவுரைப் பகுதிகளின் உயரத்தை மாற்று');
+    tamil.after(resize);
+
+    function resizePanes() {
+      const percent = Number(resize.value);
+      article.style.setProperty('--study-tamil-height', 0.88 * percent + 'vh');
+      article.style.setProperty('--study-english-height', 0.88 * (100-percent) + 'vh');
+      resize.setAttribute('aria-valuetext', 'தமிழ் ' + percent + '%, English ' + (100-percent) + '%');
+    }
+    let startY, startPercent;
+    resize.addEventListener('input', resizePanes);
+    resize.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      resize.focus({preventScroll:true});
+      resize.setPointerCapture(event.pointerId);
+      startY = event.clientY;
+      startPercent = Number(resize.value);
+    });
+    resize.addEventListener('pointermove', event => {
+      if (!resize.hasPointerCapture(event.pointerId)) return;
+      const total = tamil.clientHeight + english.clientHeight;
+      if (!total) return;
+      resize.value = Math.max(25, Math.min(75, Math.round(startPercent + 100 * (event.clientY-startY) / total)));
+      resizePanes();
+    });
+    resizePanes();
+
 
     const split = article.ownerDocument.createElement('button');
     split.type = 'button';
