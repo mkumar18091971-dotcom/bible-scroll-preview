@@ -114,6 +114,10 @@
       "destination": "https://varthaiyin-thiyanam.vercel.app/psalms-bilingual.js"
     },
     {
+      "source": "/bible-content/bilingual/genesis-1.json",
+      "destination": "/genesis-chapter-1.json"
+    },
+    {
       "source": "/bible-content/:path*",
       "destination": "https://varthaiyin-thiyanam.vercel.app/bible-content/:path*"
     }

@@ -160,8 +160,10 @@ function renderSaved() {
     li.append(open,remove); $('items').append(li);
   }
 }
-function syncPhilippiansScroll(article, tamil, english, tamilLabel, englishLabel) {
+function syncStudyScroll(article, tamil, english, tamilLabel, englishLabel) {
   const causedScroll = new WeakMap();
+  const bookCode = tamil.id === 'genesis-ta' ? 'GEN' : 'PHP';
+  const versePath = new RegExp(`/${bookCode}\\.(\\d+\\.\\d+)(?:[.-]|$)`, 'i');
   const limit = pane => pane.scrollHeight - pane.clientHeight;
   const offset = (element, pane) => element.getBoundingClientRect().top -
     pane.getBoundingClientRect().top - pane.clientTop + pane.scrollTop;
@@ -174,7 +176,7 @@ function syncPhilippiansScroll(article, tamil, english, tamilLabel, englishLabel
       if (!number || !heading.matches('h3,h4,strong')) continue;
       result.set(number, heading);
       for (const link of section.querySelectorAll('a[href*="bible.com/bible/"]')) {
-        const verse = link.pathname.match(/\/PHP\.(\d+\.\d+)(?:[.-]|$)/i)?.[1];
+        const verse = link.pathname.match(versePath)?.[1];
         const key = number + ':' + verse;
         if (verse && !result.has(key)) result.set(key, link);
       }
@@ -226,28 +228,28 @@ function syncPhilippiansScroll(article, tamil, english, tamilLabel, englishLabel
   english.addEventListener('scroll', () => follow(english, tamil), { passive: true });
 }
 
-function philippiansSplit(article, hash) {
-  if (!/^#nt\/nt11\/\d+$/.test(hash)) return false;
-  const tamil = article.querySelector('#restoration-book-ta');
-  const english = article.querySelector('#restoration-book-en');
-  const toolbar = article.querySelector('.restoration-book-toolbar');
+function studySplit(article, hash) {
+  if (!/^#nt\/nt11\/\d+$/.test(hash) && hash !== '#ot/ot01/2') return false;
+  const tamil = article.querySelector('#restoration-book-ta,#genesis-ta');
+  const english = article.querySelector('#restoration-book-en,#genesis-en');
+  const toolbar = article.querySelector('.restoration-book-toolbar,.genesis-toolbar');
   if (!tamil || !english || !toolbar) return false;
 
   if (!toolbar.querySelector('[data-study-split]')) {
     const styles = article.ownerDocument.createElement('style');
-    article.dataset.philippiansReader = '';
+    article.dataset.studyBilingualReader = '';
     styles.textContent = `
-      body:has(article[data-philippians-reader]) main {
+      body:has(article[data-study-bilingual-reader]) main {
         padding-inline: 4px;
         max-width: none;
       }
-      article[data-philippians-reader] { padding-inline: 6px !important; }
-      body[data-study-focus]:has(article[data-philippians-reader]) main { padding-block-start: 4px; }
-      article[data-philippians-reader] .restoration-book-buttons {
+      article[data-study-bilingual-reader] { padding-inline: 6px !important; }
+      body[data-study-focus]:has(article[data-study-bilingual-reader]) main { padding-block-start: 4px; }
+      article[data-study-bilingual-reader] :is(.restoration-book-buttons,.genesis-buttons) {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
-      article[data-philippians-reader] .restoration-book-buttons > button {
+      article[data-study-bilingual-reader] :is(.restoration-book-buttons,.genesis-buttons) > button {
         min-width: 0;
         padding-inline: .35rem;
       }
@@ -267,9 +269,9 @@ function philippiansSplit(article, hash) {
         box-sizing: border-box;
         height: calc(100dvh - 12px);
       }
-      article[data-study-split-active] > :not(.restoration-book-pane) { flex-shrink: 0; }
-      article[data-study-split-active] #restoration-book-ta,
-      article[data-study-split-active] #restoration-book-en {
+      article[data-study-split-active] > :not(.restoration-book-pane,.genesis-pane) { flex-shrink: 0; }
+      article[data-study-split-active] :is(#restoration-book-ta,#genesis-ta),
+      article[data-study-split-active] :is(#restoration-book-en,#genesis-en) {
         display: block !important;
         box-sizing: border-box;
         min-height: 0;
@@ -277,10 +279,10 @@ function philippiansSplit(article, hash) {
         overflow: auto;
         overscroll-behavior: contain;
       }
-      article[data-study-split-active] #restoration-book-ta {
+      article[data-study-split-active] :is(#restoration-book-ta,#genesis-ta) {
         flex-grow: var(--study-tamil-share, 50);
       }
-      article[data-study-split-active] #restoration-book-en {
+      article[data-study-split-active] :is(#restoration-book-en,#genesis-en) {
         flex-grow: var(--study-english-share, 50);
       }
       [data-study-resize] { display: none; }
@@ -306,7 +308,7 @@ function philippiansSplit(article, hash) {
     englishLabel.lang = 'en';
     tamil.before(tamilLabel);
     english.before(englishLabel);
-    syncPhilippiansScroll(article, tamil, english, tamilLabel, englishLabel);
+    syncStudyScroll(article, tamil, english, tamilLabel, englishLabel);
 
     const resize = article.ownerDocument.createElement('input');
     resize.type = 'range';
@@ -360,7 +362,7 @@ function philippiansSplit(article, hash) {
       readStudy();
       scrollStudyHeading();
     });
-    (toolbar.querySelector('.restoration-book-buttons') || toolbar).append(split);
+    (toolbar.querySelector('.restoration-book-buttons,.genesis-buttons') || toolbar).append(split);
   }
   return article.hasAttribute('data-study-split-active');
 }
@@ -389,9 +391,9 @@ function readStudy() {
       link.dataset.studyChapterLink = '';
     }
   }
-  const split = philippiansSplit(article, hash);
+  const split = studySplit(article, hash);
   setPhilippiansReading(split);
-  const primary = split ? article.querySelector('#restoration-book-ta') : article;
+  const primary = split ? article.querySelector('#restoration-book-ta,#genesis-ta') : article;
   const visible = [...primary.querySelectorAll('h3,h4,strong')].filter(h=>h.getClientRects().length);
   activeHeadings = visible.filter(h=>/^(?:[1-9]|10)\.\s/.test(h.textContent.trim()) && !h.closest('p'));
   if (!activeHeadings.length) activeHeadings = visible.filter(h=>/^\d+\.\s/.test(h.textContent.trim()));
@@ -426,7 +428,7 @@ frame.addEventListener('load',()=>{
       body[data-study-focus] main > h1,
       body[data-study-focus] main > a,
       body[data-study-focus] #reader > :not(article),
-      body[data-study-focus] .restoration-book-hint,
+      body[data-study-focus] :is(.restoration-book-hint,.genesis-hint),
       body[data-study-reading] #marksOpen { display: none !important; }
     `;
     doc.head.append(styles);
